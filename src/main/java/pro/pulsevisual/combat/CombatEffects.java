@@ -187,7 +187,7 @@ public final class CombatEffects {
         boolean onGround = client.player.isOnGround();
         if (wasOnGround && !onGround && client.player.getVelocity().y > 0.08) {
             if (cfg.jumpCircles) JUMP_CIRCLES.add(new JumpCircle(client.player.getX(), client.player.getY() + 0.05, client.player.getZ()));
-            if (cfg.jumpParticles) spawnJumpBurst(client.world, client.player.getPos(), theme, cfg.getJumpParticleStyle(), cfg.winterMode);
+            if (cfg.jumpParticles) spawnJumpBurst(client.world, new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()), theme, cfg.getJumpParticleStyle(), cfg.winterMode);
         } else if (!wasOnGround && onGround && client.player.fallDistance > 0.6f) {
             if (cfg.jumpCircles) JUMP_CIRCLES.add(new JumpCircle(client.player.getX(), client.player.getY() + 0.05, client.player.getZ()));
         }
@@ -252,7 +252,7 @@ public final class CombatEffects {
             if (prev != null && hp < prev - 0.05f) {
                 ENTITY_HIT_TIMES.put(id, now);
                 int flashCol = cfg.winterMode ? 0xFF4D6D : (theme.primary & 0x00FFFFFF);
-                Vec3d p = lastTarget.getPos().add(0, lastTarget.getHeight() * 0.6, 0);
+                Vec3d p = new Vec3d(lastTarget.getX(), lastTarget.getY() + lastTarget.getHeight() * 0.6, lastTarget.getZ());
                 client.world.addParticleClient(new DustParticleEffect(flashCol, 1.5f), p.x, p.y, p.z, 0, 0.04, 0);
             }
             ENTITY_LAST_HP.put(id, hp);
@@ -405,7 +405,7 @@ public final class CombatEffects {
     }
 
     private static void spawnHitBurst(ClientWorld world, LivingEntity target, Theme theme, boolean isCrit, boolean winter) {
-        Vec3d center = target.getPos().add(0, target.getHeight() * 0.55, 0);
+        Vec3d center = new Vec3d(target.getX(), target.getY() + target.getHeight() * 0.55, target.getZ());
         int count = isCrit && PulseConfig.INSTANCE.critBurst ? 20 : 12;
         int primaryRgb = theme.primary & 0x00FFFFFF, secondaryRgb = theme.secondary & 0x00FFFFFF;
         for (int i = 0; i < count; i++) {
@@ -422,7 +422,7 @@ public final class CombatEffects {
     private static void spawnKillEffect(MinecraftClient client, LivingEntity target, Theme theme, boolean winter) {
         ClientWorld world = client.world;
         if (world == null) return;
-        Vec3d center = target.getPos().add(0, target.getHeight() * 0.65, 0);
+        Vec3d center = new Vec3d(target.getX(), target.getY() + target.getHeight() * 0.65, target.getZ());
         int primaryRgb = theme.primary & 0x00FFFFFF, secondaryRgb = theme.secondary & 0x00FFFFFF;
         int total = winter ? 48 : 36;
         for (int i = 0; i < total; i++) {
@@ -435,7 +435,7 @@ public final class CombatEffects {
             if (i % 2 == 0) world.addParticleClient(winter ? ParticleTypes.SNOWFLAKE : ParticleTypes.END_ROD, center.x, center.y, center.z, vx, vy, vz);
             if (winter && i % 4 == 0) world.addParticleClient(ParticleTypes.END_ROD, center.x, center.y, center.z, vx * 1.1, vy * 1.1, vz * 1.1);
         }
-        world.addParticleClient(ParticleTypes.FLASH, center.x, center.y, center.z, 0, 0, 0);
+        world.addParticleClient(ParticleTypes.GLOW, center.x, center.y, center.z, 0, 0, 0);
         if (winter && client.player != null) client.player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.55f, 1.65f);
     }
 }
